@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Personal Expense Tracker</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Main Mobile Application Viewport Shell -->
+    <div class="app-container">
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+
+            <!-- 1. DASHBOARD SCREEN -->
+            <section id="screen-dashboard" class="app-screen active">
+                <header class="app-header">
+                    <h1>Dashboard</h1>
+                    <button class="header-action-btn" id="theme-toggle-btn" title="Toggle Theme">
+                        <i data-lucide="moon"></i>
+                    </button>
+                </header>
+
+                <!-- Spending Summary / Budget Card -->
+                <div class="budget-card">
+                    <div class="budget-title">Monthly Spending</div>
+                    <div class="budget-amount" id="db-monthly-spent">RM 0.00</div>
+                    <div class="budget-bar-container">
+                        <div class="budget-bar" id="db-budget-bar"></div>
+                    </div>
+                    <div class="budget-row" style="margin-top: 10px; display: flex; justify-content: space-between; font-size: 0.82rem;">
+                        <span id="db-budget-status">Spent RM 0.00 of RM 1000.00 limit</span>
+                        <span id="db-budget-percent">0%</span>
+                    </div>
+                </div>
+
+                <!-- Stats Highlights Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon blue">
+                            <i data-lucide="activity"></i>
+                        </div>
+                        <div class="metric-info">
+                            <h3>Transactions</h3>
+                            <p id="db-total-transactions">0</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon green">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="metric-info">
+                            <h3>Highest Spent</h3>
+                            <p id="db-highest-expense">RM 0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2>Category Breakdown</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="category-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2>Last 7 Days Trend</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trend-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity List -->
+                <div class="section-title-row">
+                    <h2>Recent Expenses</h2>
+                    <button class="see-all-btn" id="btn-see-all">See All</button>
+                </div>
+                <div class="expense-list" id="db-recent-list">
+                    <!-- Dynamic items loaded here -->
+                </div>
+            </section>
+
+
+            <!-- 2. EXPENSES / TRANSACTIONS SCREEN -->
+            <section id="screen-expenses" class="app-screen">
+                <header class="app-header">
+                    <h1>Transactions</h1>
+                </header>
+
+                <!-- Search & Filters -->
+                <div class="filter-bar">
+                    <div class="search-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="filter-search" placeholder="Search by description...">
+                    </div>
+                    <div class="filter-row">
+                        <select id="filter-category" class="filter-select">
+                            <option value="all">All Categories</option>
+                            <option value="food">Food</option>
+                            <option value="transport">Transport</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="education">Education</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="health">Health</option>
+                            <option value="others">Others</option>
+                        </select>
+                        <select id="filter-date" class="filter-select">
+                            <option value="all">Any Date</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sorting Bar -->
+                <div class="sort-bar">
+                    <span id="transaction-count-label">0 items found</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="sort-btn active" id="sort-date" data-order="desc">
+                            Date <i data-lucide="arrow-down"></i>
+                        </button>
+                        <button class="sort-btn" id="sort-amount" data-order="none">
+                            Amount
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expenses Scroll Area -->
+                <div class="expense-list" id="all-expenses-list">
+                    <!-- Dynamic list loaded here -->
+                </div>
+            </section>
+
+
+            <!-- 3. INTERACTION HISTORY / AUDIT LOG SCREEN -->
+            <section id="screen-logs" class="app-screen">
+                <header class="app-header">
+                    <h1>Activity History</h1>
+                    <button class="header-action-btn" id="btn-clear-logs" title="Clear Logs">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </header>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar" style="margin-bottom: 1.5rem;">
+                    <div class="filter-row">
+                        <select id="log-filter-type" class="filter-select" style="flex: 1;">
+                            <option value="all">All Activities</option>
+                            <option value="add">Add Actions</option>
+                            <option value="edit">Edit Actions</option>
+                            <option value="delete">Delete Actions</option>
+                        </select>
+                        <select id="log-sort-order" class="filter-select" style="flex: 1;">
+                            <option value="desc">Newest First</option>
+                            <option value="asc">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Logs List Container -->
+                <div class="log-list" id="logs-list-container">
+                    <!-- Dynamic logs loaded here -->
+                </div>
+            </section>
+
+
+            <!-- 4. SETTINGS SCREEN -->
+            <section id="screen-settings" class="app-screen">
+                <header class="app-header">
+                    <h1>Settings</h1>
+                </header>
+
+                <!-- Budget Limits Card -->
+                <div class="settings-group">
+                    <div class="settings-group-title">Budget Allocation</div>
+                    <div class="settings-item" id="setting-limit-btn">
+                        <div class="settings-item-left">
+                            <i data-lucide="wallet"></i>
+                            <span>Monthly Budget Goal</span>
+                        </div>
+                        <div class="settings-item-right">
+                            <span id="settings-budget-label">RM 1000.00</span>
+                            <i data-lucide="chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dark Theme toggle option -->
+                <div class="settings-group">
+                    <div class="settings-group-title">Preferences</div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <i data-lucide="palette"></i>
+                            <span>Dark Theme Mode</span>
+                        </div>
+                        <div class="settings-item-right">
+                            <label class="switch">
+                                <input type="checkbox" id="dark-theme-switch">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Local database administration -->
+                <div class="settings-group">
+                    <div class="settings-group-title">Data Administration</div>
+                    
+                    <div class="settings-item" id="settings-export-btn">
+                        <div class="settings-item-left">
+                            <i data-lucide="download"></i>
+                            <span>Export Backup (JSON)</span>
+                        </div>
+                        <div class="settings-item-right">
+                            <i data-lucide="chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="settings-item" id="settings-import-btn">
+                        <div class="settings-item-left">
+                            <i data-lucide="upload"></i>
+                            <span>Import Backup File</span>
+                        </div>
+                        <div class="settings-item-right">
+                            <input type="file" id="import-file-input" class="file-upload-input" accept=".json">
+                            <i data-lucide="chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <div class="settings-item" id="settings-reset-btn" style="color: var(--danger);">
+                        <div class="settings-item-left">
+                            <i data-lucide="refresh-cw" style="color: var(--danger);"></i>
+                            <span>Reset All Local Storage</span>
+                        </div>
+                        <div class="settings-item-right">
+                            <i data-lucide="chevron-right" style="color: var(--danger);"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- App Info -->
+                <div class="app-version-info">
+                    <p>Personal Expense Tracker</p>
+                    <p>v1.0.0 • Offline Ready (Monaca Build Target)</p>
+                </div>
+            </section>
+
+        </main>
+
+
+        <!-- BOTTOM NAVIGATION TABS -->
+        <nav class="bottom-nav">
+            <a class="nav-item active" data-target="screen-dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item" data-target="screen-expenses">
+                <i data-lucide="receipt"></i>
+                <span>Expenses</span>
+            </a>
+            
+            <!-- Floating central button -->
+            <div class="fab-item">
+                <button class="fab-btn" id="fab-add-expense" title="Add Expense">
+                    <i data-lucide="plus"></i>
+                </button>
+            </div>
+
+            <a class="nav-item" data-target="screen-logs">
+                <i data-lucide="history"></i>
+                <span>History</span>
+            </a>
+            <a class="nav-item" data-target="screen-settings">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+    </div>
+
+
+    <!-- 5. ADD / EDIT EXPENSE SHEET MODAL -->
+    <div class="modal-backdrop" id="expense-modal-backdrop">
+        <div class="modal-sheet">
+            <header class="modal-header">
+                <h2 id="modal-title">Add Expense</h2>
+                <button class="modal-close" id="btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+            
+            <div class="modal-body">
+                <form id="expense-form" novalidate>
+                    <input type="hidden" id="form-expense-id" value="">
+                    
+                    <!-- Expense Amount -->
+                    <div class="form-group">
+                        <label for="form-amount" class="form-label">Expense Amount (RM)</label>
+                        <input type="number" id="form-amount" class="input-control" placeholder="0.00" step="0.01" min="0.01" required>
+                        <span class="form-error" id="error-amount">Amount must be a positive number</span>
+                    </div>
+
+                    <!-- Category Choice Grid -->
+                    <div class="form-group">
+                        <label class="form-label">Expense Category</label>
+                        <div class="category-grid" id="category-choices">
+                            <div class="category-select-item" data-category="food">
+                                <div class="category-select-icon cat-food">
+                                    <i data-lucide="utensils"></i>
+                                </div>
+                                <span>Food</span>
+                            </div>
+                            <div class="category-select-item" data-category="transport">
+                                <div class="category-select-icon cat-transport">
+                                    <i data-lucide="car"></i>
+                                </div>
+                                <span>Transport</span>
+                            </div>
+                            <div class="category-select-item" data-category="entertainment">
+                                <div class="category-select-icon cat-entertainment">
+                                    <i data-lucide="clapperboard"></i>
+                                </div>
+                                <span>Movies</span>
+                            </div>
+                            <div class="category-select-item" data-category="education">
+                                <div class="category-select-icon cat-education">
+                                    <i data-lucide="graduation-cap"></i>
+                                </div>
+                                <span>Education</span>
+                            </div>
+                            <div class="category-select-item" data-category="shopping">
+                                <div class="category-select-icon cat-shopping">
+                                    <i data-lucide="shopping-bag"></i>
+                                </div>
+                                <span>Shopping</span>
+                            </div>
+                            <div class="category-select-item" data-category="health">
+                                <div class="category-select-icon cat-health">
+                                    <i data-lucide="activity"></i>
+                                </div>
+                                <span>Health</span>
+                            </div>
+                            <div class="category-select-item" data-category="others">
+                                <div class="category-select-icon cat-others">
+                                    <i data-lucide="help-circle"></i>
+                                </div>
+                                <span>Others</span>
+                            </div>
+                        </div>
+                        <span class="form-error" id="error-category">Please select a category</span>
+                    </div>
+
+                    <!-- Expense Date -->
+                    <div class="form-group">
+                        <label for="form-date" class="form-label">Transaction Date</label>
+                        <input type="date" id="form-date" class="input-control" required>
+                        <span class="form-error" id="error-date">Please enter a valid date</span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="form-description" class="form-label">Description / Remarks</label>
+                        <input type="text" id="form-description" class="input-control" placeholder="What did you buy?" required>
+                        <span class="form-error" id="error-description">Description must be at least 3 characters</span>
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-expense">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-expense">Save Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 5. CONFIRMATION OVERLAY DIALOG -->
+    <div class="alert-dialog" id="alert-dialog-wrapper">
+        <div class="alert-box">
+            <div class="alert-icon" id="alert-icon-box">
+                <i data-lucide="alert-triangle"></i>
+            </div>
+            <h3 id="alert-title">Are you sure?</h3>
+            <p id="alert-message">This action cannot be undone.</p>
+            <div class="alert-actions">
+                <button class="btn btn-secondary" id="alert-cancel-btn">Cancel</button>
+                <button class="btn btn-danger" id="alert-confirm-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- LOCAL THIRD PARTY LIBS -->
+    <script src="lib/dayjs.min.js"></script>
+    <script src="lib/chart.js"></script>
+    <script src="lib/lucide.min.js"></script>
+
+    <!-- CUSTOM APP SCRIPTS -->
+    <script src="js/storage.js"></script>
+    <script src="js/logs.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
